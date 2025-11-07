@@ -66,7 +66,7 @@ class Fetcher():
     raw = requests.get(f"{self.__BASE_URL}/manga", params={
       "limit":limit,
       "availableTranslatedLanguage[]": ["vi", "en"],
-      "excludedTags[]":  ["Boys' Love","Reverse Harem", "Genderswap"],
+      # "excludedTags[]":  ,
       "order[updatedAt]":"desc",
       "includes[]": ["manga", "cover_art", "artist" , "author", "tag", "creator"]
     })

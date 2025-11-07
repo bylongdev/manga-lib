@@ -13,9 +13,13 @@ router.get("/health", (_req: Request, res: Response) => {
 
 router.get("/latest_updated", async (_req: Request, res: Response) => {
 	try {
-		const data = await col.find({}).toArray();
+		const data = await col
+			.find({})
+			.sort({ "attributes.updatedAt": -1 })
+			.toArray();
 
 		if (!data) return res.status(500).json({ msg: "Data missing!" });
+		if (data[0]) console.log(data[0].attributes.updatedAt);
 
 		return res.status(200).json(data);
 	} catch (err) {
