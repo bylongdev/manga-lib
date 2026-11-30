@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getManga, MangaDexError } from "@/lib/manga/mangadex";
 
 export async function GET(
 	_req: NextRequest,
@@ -11,27 +12,12 @@ export async function GET(
 	}
 
 	try {
-		const res = await fetch(
-			new URL(
-				`/api/manga/${encodeURIComponent(id)}`,
-				process.env.API_BASE_URL || "https://manga.code-coffee.com"
-			),
-			{ signal: AbortSignal.timeout(10000) }
-		);
-
-		if (!res.ok) {
-			return NextResponse.json(
-				{ error: "Failed to fetch manga!" },
-				{ status: res.status }
-			);
-		}
-
-		return NextResponse.json(await res.json());
+		return NextResponse.json(await getManga(id));
 	} catch (error) {
 		console.error("Failed to fetch manga details:", error);
 		return NextResponse.json(
 			{ error: "Manga service is temporarily unavailable." },
-			{ status: 503 }
+			{ status: error instanceof MangaDexError ? error.status : 503 }
 		);
 	}
 }
