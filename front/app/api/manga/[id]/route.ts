@@ -10,19 +10,28 @@ export async function GET(
 		return NextResponse.json({ error: "Missing id" }, { status: 400 });
 	}
 
-	const res = await fetch(
-		new URL(
-			`/api/manga/${encodeURIComponent(id)}`,
-			process.env.API_BASE_URL || "https://manga.code-coffee.com"
-		)
-	);
+	try {
+		const res = await fetch(
+			new URL(
+				`/api/manga/${encodeURIComponent(id)}`,
+				process.env.API_BASE_URL || "https://manga.code-coffee.com"
+			),
+			{ signal: AbortSignal.timeout(10000) }
+		);
 
-	if (!res.ok) {
+		if (!res.ok) {
+			return NextResponse.json(
+				{ error: "Failed to fetch manga!" },
+				{ status: res.status }
+			);
+		}
+
+		return NextResponse.json(await res.json());
+	} catch (error) {
+		console.error("Failed to fetch manga details:", error);
 		return NextResponse.json(
-			{ error: "Failed to fetch manga!" },
-			{ status: res.status }
+			{ error: "Manga service is temporarily unavailable." },
+			{ status: 503 }
 		);
 	}
-
-	return NextResponse.json(await res.json());
 }

@@ -8,6 +8,7 @@ export async function getLatest() {
 		),
 		{
 			method: "GET",
+			signal: AbortSignal.timeout(10000),
 			next: { revalidate: 300 },
 		}
 	);
