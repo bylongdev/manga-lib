@@ -15,7 +15,7 @@ Run from the repository root:
 - `npm --prefix front run dev`: start the frontend at `http://localhost:3000`.
 - `npm --prefix front run build`: build the frontend; `npm --prefix front start` serves that build.
 - `npm --prefix front run lint`: run ESLint with Next.js and TypeScript rules.
-- PowerShell: set `$env:PORT='3001'`, then `npm --prefix server run dev` to avoid Next.js's port.
+- PowerShell: `$env:PORT='4000'; npm --prefix server run dev`. Set `API_BASE_URL` in `front/.env.local` using `front/.env.example`.
 - `python -m venv worker/.venv`: create a Python environment. Activate it, then run `python -m pip install -r worker/requirements.txt` and `python worker/main.py` with `MONGO_URI` configured.
 - `docker network create app_net`: create the external network once; `docker compose up --build -d` starts MongoDB and the worker.
 

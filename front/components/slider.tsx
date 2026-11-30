@@ -41,7 +41,7 @@ export function Slider() {
 
 	useEffect(() => {
 		const fetch_top10 = async () => {
-			const res = await fetch(`http://localhost:4000/api/manga/latest_updated`);
+			const res = await fetch(`/api/latest`);
 			if (!res.ok) return;
 
 			const data = await res.json();
@@ -71,7 +71,7 @@ export function Slider() {
 			{/*  */}
 			<CarouselContent>
 				{top10 &&
-					top10.slice(10, 20).map((item, index) => (
+					top10.slice(0, 10).map((item, index) => (
 						<CarouselItem key={index}>
 							<div className="relative min-h-[1000px] h-dvh">
 								<Image

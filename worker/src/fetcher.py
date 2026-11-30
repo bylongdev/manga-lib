@@ -22,8 +22,9 @@ class Fetcher():
       "excludedTags[]":  ["Boys' Love","Reverse Harem", "Genderswap"],
       "status[]": "ongoing",
       "includes[]": ["manga", "cover_art", "artist" , "author", "tag", "creator"]
-    })
+    }, timeout=10)
 
+    raw.raise_for_status()
     res = raw.json()
 
     return  res
@@ -39,8 +40,9 @@ class Fetcher():
       "excludedTags[]":  ["Boys' Love","Reverse Harem", "Genderswap"],
       "status[]": "ongoing",
       "includes[]": ["manga", "cover_art", "artist" , "author", "tag", "creator"]
-    })
+    }, timeout=10)
 
+    raw.raise_for_status()
     res = raw.json()
 
     return  res
@@ -56,8 +58,9 @@ class Fetcher():
       "excludedTags[]":  ["Boys' Love","Reverse Harem", "Genderswap"],
       "status[]": "ongoing",
       "includes[]": ["manga", "cover_art", "artist" , "author", "tag", "creator"]
-    })
+    }, timeout=10)
 
+    raw.raise_for_status()
     res = raw.json()
     return  res
   
@@ -68,8 +71,9 @@ class Fetcher():
       "excludedTags[]": ["5920b825-4181-4a17-beeb-9918b0ff7a30", "65761a2a-415e-47f3-bef2-a9dababba7a6", "2bd2e8d0-f146-434a-9b51-fc9ff2c5fe6a"] ,
       "order[latestUploadedChapter]":"desc",
       "includes[]": ["manga", "cover_art", "artist" , "author", "tag", "creator"]
-    })
+    }, timeout=10)
 
+    raw.raise_for_status()
     res=raw.json()
 
     return res

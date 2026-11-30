@@ -31,8 +31,7 @@ function LatestUpdated() {
 
 	useEffect(() => {
 		const fetch_latest = async () => {
-			const res = await fetch(`http://localhost:4000/api/manga/latest_updated`);
-			// const res = await fetch(`/api/latest`);
+			const res = await fetch(`/api/latest`);
 			if (!res.ok) return;
 
 			const data = await res.json();
