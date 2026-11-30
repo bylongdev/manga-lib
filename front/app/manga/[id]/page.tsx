@@ -16,6 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import MangaLoadState from "@/app/components/mangaLoadState";
 
 dayjs.extend(relativeTime);
 
@@ -71,27 +72,49 @@ function Manga() {
 	const titleId = params.id;
 	const [manga, setManga] = useState<MangaSchema>();
 	const [isLoading, setLoading] = useState(true);
+	const [error, setError] = useState(false);
+	const [retry, setRetry] = useState(0);
 
 	useEffect(() => {
+		const controller = new AbortController();
 		const fetchManga = async () => {
-			const res = await fetch(`/api/manga/${titleId}`);
-
-			if (!res.ok) return;
-
-			const data = await res.json();
-			setManga(data);
-			setLoading(false);
+			try {
+				const res = await fetch(`/api/manga/${titleId}`, {
+					signal: controller.signal,
+				});
+				if (!res.ok) throw new Error("Failed to fetch manga");
+				const data = await res.json();
+				if (!data?.id || !data?.attributes) throw new Error("Invalid manga response");
+				if (!controller.signal.aborted) {
+					setManga(data);
+					setError(false);
+				}
+			} catch {
+				if (!controller.signal.aborted) setError(true);
+			} finally {
+				if (!controller.signal.aborted) setLoading(false);
+			}
 		};
 
 		fetchManga();
-		return;
-	}, [titleId]);
+		return () => controller.abort();
+	}, [titleId, retry]);
 
 	return (
 		<main className="relative w-full h-full m-auto max-w-7xl">
 			<NavbarSection />
-			{isLoading || !manga ? (
-				<></>
+			{isLoading || error || !manga ? (
+				<div className="pt-16 lg:pt-24">
+					<MangaLoadState
+						isLoading={isLoading}
+						error={error}
+						onRetry={() => {
+							setError(false);
+							setLoading(true);
+							setRetry((value) => value + 1);
+						}}
+					/>
+				</div>
 			) : (
 				<div className="relative w-full h-full pb-2 overflow-hidden pt-9 md:pt-10 lg:pt-24">
 					<div className="absolute left-0 w-full h-full bg-accent top-43 md:top-43.5 lg:top-84.5 brightness-75 -z-10" />

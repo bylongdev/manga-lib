@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import MangaLoadState from "./mangaLoadState";
 
 type MangaSchema = {
 	id: string;
@@ -50,20 +51,46 @@ type MangaSchema = {
 export function TopMangaSlider() {
 	const [data, setData] = useState<Array<MangaSchema>>([]);
 	const [isLoading, setLoading] = useState(true);
+	const [error, setError] = useState(false);
+	const [retry, setRetry] = useState(0);
 
 	useEffect(() => {
+		const controller = new AbortController();
 		const fetchManga = async () => {
-			const res = await fetch("/api/manga/latest?limit=10");
-
-			if (!res.ok) return;
-
-			const data = await res.json();
-			setData(data);
-			setLoading(false);
+			try {
+				const res = await fetch("/api/manga/latest?limit=10", {
+					signal: controller.signal,
+				});
+				if (!res.ok) throw new Error("Failed to fetch manga");
+				const data = await res.json();
+				if (!Array.isArray(data)) throw new Error("Invalid manga response");
+				if (!controller.signal.aborted) setData(data);
+			} catch {
+				if (!controller.signal.aborted) setError(true);
+			} finally {
+				if (!controller.signal.aborted) setLoading(false);
+			}
 		};
 
 		fetchManga();
-	}, []);
+		return () => controller.abort();
+	}, [retry]);
+
+	if (isLoading || error || data.length === 0) {
+		return (
+			<div className="w-full pt-16 lg:pt-24">
+				<MangaLoadState
+					isLoading={isLoading}
+					error={error}
+					onRetry={() => {
+						setError(false);
+						setLoading(true);
+						setRetry((value) => value + 1);
+					}}
+				/>
+			</div>
+		);
+	}
 
 	return (
 		<Carousel
