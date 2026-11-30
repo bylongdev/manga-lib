@@ -10,7 +10,12 @@ export async function GET(
 		return NextResponse.json({ error: "Missing id" }, { status: 400 });
 	}
 
-	const res = await fetch(`https://manga.code-coffee.com/api/manga/${id}`);
+	const res = await fetch(
+		new URL(
+			`/api/manga/${encodeURIComponent(id)}`,
+			process.env.API_BASE_URL || "https://manga.code-coffee.com"
+		)
+	);
 
 	if (!res.ok) {
 		return NextResponse.json(

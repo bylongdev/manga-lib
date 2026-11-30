@@ -3,7 +3,6 @@ venv/
 .venv/
 */venv/
 */.venv/
-__init__.py
 
 # Python cache
 __pycache__/
@@ -21,16 +20,10 @@ node_modules/
 
 # Git
 .git/
-.gitignore
 
 # IDE / Editor
 .vscode/
 .idea/
-
-# Docker itself
-docker-compose.yml
-Dockerfile
-dockerfile
 
 # Logs
 *.log
@@ -335,3 +328,28 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Python tooling caches and coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# Package manager and build caches
+.pnpm-store/
+.turbo/
+.vercel/
+/front/next-env.d.ts
+Thumbs.db
+Desktop.ini
+
+# Shareable environment templates
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template

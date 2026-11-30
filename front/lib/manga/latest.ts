@@ -2,7 +2,10 @@
 
 export async function getLatest() {
 	const res = await fetch(
-		"https://manga.code-coffee.com/api/manga/latest_updated?limit=10",
+		new URL(
+			"/api/manga/latest_updated?limit=10",
+			process.env.API_BASE_URL || "https://manga.code-coffee.com"
+		),
 		{
 			method: "GET",
 			next: { revalidate: 300 },
