@@ -2,14 +2,14 @@
 
 ## Project Structure & Module Organization
 
-- `front/`: Next.js App Router frontend. Pages and API handlers live in `app/`, page components in `app/components/`, UI primitives in `components/ui/`, helpers in `lib/`, and static assets in `public/`.
+- `front/`: Next.js frontend using MangaDex directly. Pages/API handlers live in `app/`, page components in `app/components/`, UI primitives in `components/ui/`, source adapters in `lib/manga/`, and assets in `public/`.
 - `server/`: Express API in TypeScript. Routes are in `src/routes/`, MongoDB connections in `src/database/`, and environment configuration in `src/config/`. API responses use MongoDB and Redis caching.
 - `worker/`: Python ingestion service. `main.py` runs the polling loop, `fetcher/fetcherClient.py` fetches MangaDex data, and `database/mongo.py` handles persistence.
 - Docker Compose files define infrastructure; `nginx/` contains proxy configuration. Local MongoDB data belongs in ignored `mongo/data/`.
 
 ## Build, Test, and Development Commands
 
-Run from the repository root:
+Run from root:
 
 - `pnpm --dir front install --frozen-lockfile` and `pnpm --dir server install --frozen-lockfile`: install locked dependencies.
 - `npm --prefix front run dev`: start Next.js on port 3000.
@@ -26,12 +26,12 @@ Follow surrounding formatting: TypeScript generally uses tabs; Python uses two-s
 
 ## Testing Guidelines
 
-No automated test framework or coverage threshold is configured. The server's `npm test` is a failing placeholder. Run lint/build checks, verify affected API responses and pages, and report results and limitations. Mock external services for regression checks. New tests should use `*.test.ts(x)` or `test_*.py` and document their runner.
+Run `npm --prefix front test` for MangaDex adapter and route regressions in `front/tests/`, using Node's built-in test runner. Mock upstream responses; cover pagination, chapters and HTTP errors. Also run lint/build and verify pages with live data. Server `npm test` remains a failing placeholder; no coverage threshold is enforced.
 
 ## Commit & Pull Request Guidelines
 
-History uses action-led subjects, sometimes prefixed with `feat:` or `comp:`. Keep commits focused. PRs should describe behavior changes, validation, related issues, and UI screenshots when applicable. Base branches on `origin/main` so GitHub can compare them.
+History uses action-led subjects, sometimes prefixed with `feat:` or `comp:`. PRs should describe behavior changes, validation, related issues, and UI screenshots when applicable. Base branches on `origin/main` so GitHub can compare them.
 
 ## Security & Configuration
 
-Keep credentials and database files out of Git. Copy `front/.env.example` to `front/.env.local` and configure server-only `API_BASE_URL`. Review Compose credentials and database ports before deployment.
+Keep credentials and database files out of Git. The frontend requires no backend URL or API key; its API routes use MangaDex endpoints. Review Compose credentials and database ports before deployment.

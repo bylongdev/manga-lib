@@ -1,26 +1,17 @@
 import { NextResponse } from "next/server";
+import { getLatestManga, MangaDexError } from "@/lib/manga/mangadex";
 
 export async function GET(req: Request) {
 	const { searchParams } = new URL(req.url);
-	const limit = searchParams.get("limit") ?? "40";
-	const offset = searchParams.get("offset") ?? "0";
+	const limit = Number(searchParams.get("limit") ?? "40");
+	const offset = Number(searchParams.get("offset") ?? "0");
+	if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
+		!Number.isInteger(offset) || offset < 0 || offset > 10000) {
+		return NextResponse.json({ error: "Invalid pagination" }, { status: 400 });
+	}
 
 	try {
-		const url = new URL(
-			"/api/manga/latest_updated",
-			process.env.API_BASE_URL || "https://manga.code-coffee.com"
-		);
-		url.searchParams.set("limit", limit);
-		url.searchParams.set("offset", offset);
-		const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-
-		if (!res.ok) {
-			return NextResponse.json(
-				{ error: "Failed to fetch manga" },
-				{ status: res.status }
-			);
-		}
-		const data = await res.json();
+		const data = offset >= 10000 ? [] : await getLatestManga(Math.min(limit, 10000 - offset), offset);
 
 		return NextResponse.json(data, {
 			status: 200,
@@ -32,7 +23,7 @@ export async function GET(req: Request) {
 		console.error("Failed to fetch manga list:", error);
 		return NextResponse.json(
 			{ error: "Manga service is temporarily unavailable." },
-			{ status: 503 }
+			{ status: error instanceof MangaDexError ? error.status : 503 }
 		);
 	}
 }

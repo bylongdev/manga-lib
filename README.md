@@ -22,6 +22,21 @@ Built with **Next.js**, **TypeScript**, **MongoDB**, **Redis**, and **Docker**, 
 - [Nginx](https://nginx.org/)
 - [MangaDex API](https://api.mangadex.org/docs/)
 
+## Local frontend
+
+```sh
+pnpm --dir front install --frozen-lockfile
+pnpm --dir front dev
+```
+
+Open `http://localhost:3000`. Next.js API routes fetch manga metadata and chapters
+from MangaDex and cover images from its upload service. No `API_BASE_URL`, API key,
+Express server, MongoDB, or Redis is required to run the frontend. The separate
+server and worker remain available for the ingestion stack.
+
+Run `npm --prefix front test` for adapter/route tests and
+`npm --prefix front run build` for the production build.
+
 ## 🚀 Deployment
 
 This project is deployed on my own server using **Docker Compose**, with **Redis** for caching and **Nginx** as a reverse proxy.  
