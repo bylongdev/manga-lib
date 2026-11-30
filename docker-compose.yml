@@ -11,7 +11,35 @@ services:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: admin
       MONGO_INITDB_DATABASE: manga-web
-    volumes: ["/mongo/data:/data/db"]
+    volumes: ["./mongo/data:/data/db"]
     networks: [app_net]
     ports: ["27017:27017"] # DEV ONLY
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--username",
+          "admin",
+          "--password",
+          "admin",
+          "--eval",
+          "db.adminCommand('ping')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build: ./worker
+    command: ["python", "main.py"]
+    volumes:
+      - ./worker:/app
+    environment:
+      MONGO_URI: "mongodb://admin:admin@mongo:27017/manga-web?authSource=admin"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [app_net]
     restart: unless-stopped
